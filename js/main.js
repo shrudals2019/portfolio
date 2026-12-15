@@ -16,7 +16,9 @@ document.querySelector('.github-link').href = `https://github.com/${GITHUB_ID}`;
 // =========================================================
 // [흐름 1] 다크 모드: 클릭 → theme 상태 변경 → 화면 스타일 변경
 // =========================================================
-let theme = localStorage.getItem('theme') || 'light';
+// [보너스] 저장값이 없으면 시스템 다크 모드(prefers-color-scheme)를 따라감
+const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+let theme = localStorage.getItem('theme') || (systemDark ? 'dark' : 'light');
 
 const renderTheme = () => {
   document.documentElement.setAttribute('data-theme', theme);
@@ -29,6 +31,22 @@ themeBtn.addEventListener('click', () => {
   renderTheme();                               // 화면 업데이트
 });
 renderTheme();
+
+// ===== [보너스] 타이핑 효과: 한 글자씩 추가 =====
+const title = document.querySelector('.hero h1');
+const originalHTML = title.innerHTML;   // 색깔(span) 포함 원본
+const fullText = title.innerText;       // "안녕하세요!\n저는 노경민입니다."
+let index = 0;
+title.textContent = '';
+
+const typing = setInterval(() => {
+  title.textContent += fullText[index];
+  index++;
+  if (index === fullText.length) {
+    clearInterval(typing);
+    title.innerHTML = originalHTML; // 끝나면 이름 색깔 복원
+  }
+}, 120);
 
 // ===== 햄버거 메뉴 =====
 hamburger.addEventListener('click', () => {
@@ -68,11 +86,35 @@ document.querySelectorAll('.fade').forEach((el) => observer.observe(el));
 // =========================================================
 // [흐름 2] GitHub API: 요청 → status 상태 변경 → Projects 다시 그리기
 // status: 'loading' | 'success' | 'error' | 'empty'
+// [보너스 흐름 4] 필터 버튼 클릭 → filter 상태 변경 → 목록 다시 그리기
 // =========================================================
-let projectState = { status: 'loading', repos: [] };
+const filterBox = document.querySelector('.filters');
+let projectState = { status: 'loading', repos: [], filter: 'All' };
+
+const renderFilters = () => {
+  const { status, repos, filter } = projectState;
+  if (status !== 'success') {
+    filterBox.innerHTML = '';
+    return;
+  }
+  // 저장소 언어 목록 (중복 제거)
+  const languages = ['All', ...new Set(repos.map((repo) => repo.language).filter(Boolean))];
+  filterBox.innerHTML = languages.map((lang) => `
+    <button class="filter-btn ${lang === filter ? 'active' : ''}" type="button" data-lang="${lang}">${lang}</button>`).join('');
+};
+
+filterBox.addEventListener('click', (event) => {
+  const { lang } = event.target.dataset;
+  if (lang) setProjectState({ filter: lang });
+});
 
 const renderProjects = () => {
-  const { status, repos } = projectState;
+  const { status, filter } = projectState;
+  // filter: 선택한 언어의 저장소만
+  const repos = filter === 'All'
+    ? projectState.repos
+    : projectState.repos.filter((repo) => repo.language === filter);
+  renderFilters();
 
   if (status === 'loading') {
     projectList.innerHTML = `<div class="message"><div class="spinner"></div>로딩 중...</div>`;
@@ -87,11 +129,11 @@ const renderProjects = () => {
     projectList.innerHTML = `<p class="message">표시할 프로젝트가 없습니다.</p>`;
   } else {
     // map: 저장소 데이터 → 카드 HTML
-    projectList.innerHTML = repos.map(({ name, description, language, stargazers_count, html_url }) => `
+    projectList.innerHTML = repos.map(({ name, description, language, html_url }) => `
       <article class="card">
         <h3><a href="${html_url}" target="_blank">${name}</a></h3>
         <p>${description || '설명이 없습니다.'}</p>
-        <p>⭐ ${stargazers_count} · ${language || '-'}</p>
+        <p>${language || '-'}</p>
       </article>`).join('');
   }
 };
@@ -146,12 +188,29 @@ fields.forEach((input) => {
   });
 });
 
-// submit 이벤트: 새로고침 막고 전체 검사
-form.addEventListener('submit', (event) => {
+// [보너스] Formspree로 실제 이메일 전송
+// Formspree 폼 주소 (비어 있으면 전송 없이 성공 메시지만 표시)
+const FORM_URL = '';
+
+// submit 이벤트: 새로고침 막고 전체 검사 → 통과하면 전송
+form.addEventListener('submit', async (event) => {
   event.preventDefault();
   const results = [...fields].map(showError);
-  if (results.every((ok) => ok)) {
+  if (!results.every((ok) => ok)) return;
+
+  successMsg.textContent = '전송 중...';
+  try {
+    if (FORM_URL) {
+      const res = await fetch(FORM_URL, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { Accept: 'application/json' },
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    }
     successMsg.textContent = '메시지가 전송되었습니다. 감사합니다!';
     form.reset();
+  } catch (error) {
+    successMsg.textContent = '전송에 실패했습니다. 잠시 후 다시 시도해 주세요.';
   }
 });
