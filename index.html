@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>노경민 | Portfolio</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <!-- Header: 로고 왼쪽, 메뉴 오른쪽 (Flexbox) -->
+  <header class="header">
+    <a href="#hero" class="logo">KM</a>
+    <nav>
+      <ul class="nav-menu">
+        <li><a href="#about">About</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+    <button class="theme-btn" type="button" aria-label="다크 모드 전환">🌙</button>
+    <button class="hamburger" type="button" aria-label="메뉴 열기">☰</button>
+  </header>
+
+  <main>
+    <section id="hero" class="hero">
+      <h1>안녕하세요!<br>저는 <span class="accent">노경민</span>입니다.</h1>
+      <div class="hero-btns">
+        <a href="#projects" class="btn">View Projects</a>
+        <a href="#contact" class="btn btn-outline">Contact</a>
+      </div>
+    </section>
+
+    <section id="about" class="fade">
+      <h2>About Me</h2>
+      <div class="about-box">
+        <figure>
+          <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Cat_November_2010-1a.jpg?width=400"
+               alt="정면을 바라보는 고등어 무늬 고양이" class="profile">
+          <figcaption class="credit">Photo: Alvesgaspar, CC BY-SA 3.0</figcaption>
+        </figure>
+        <p>컴퓨터공학과 학생입니다. 고양이를 좋아합니다. 게임과 앱을 직접 만들어 보며 개발을 배우고 있고,
+          지금은 웹의 기초(HTML, CSS, JavaScript)를 다지고 있습니다.</p>
+      </div>
+    </section>
+
+    <section id="skills" class="fade">
+      <h2>Skills</h2>
+      <ul class="skill-list">
+        <li>HTML</li><li>CSS</li><li>JavaScript</li>
+        <li>Java</li><li>C++</li><li>Kotlin</li><li>Unity</li>
+      </ul>
+    </section>
+
+    <section id="projects" class="fade">
+      <h2>Projects</h2>
+      <!-- JS가 상태(loading/success/error/empty)에 따라 이 안을 다시 그림 -->
+      <div class="project-list"></div>
+    </section>
+
+    <section id="contact" class="fade">
+      <h2>Contact</h2>
+      <form class="contact-form" novalidate>
+        <label for="name">이름</label>
+        <input type="text" id="name" name="name">
+        <p class="error" data-for="name"></p>
+
+        <label for="email">이메일</label>
+        <input type="email" id="email" name="email">
+        <p class="error" data-for="email"></p>
+
+        <label for="message">메시지</label>
+        <textarea id="message" name="message" rows="4"></textarea>
+        <p class="error" data-for="message"></p>
+
+        <button type="submit" class="btn">Send</button>
+        <p class="success"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>© 2026 노경민</p>
+    <a href="https://github.com/" class="github-link">GitHub</a>
+  </footer>
+
+  <button class="top-btn" type="button" aria-label="맨 위로">↑</button>
+</body>
+</html>
