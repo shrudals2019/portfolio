@@ -10,15 +10,19 @@
 index.html      메인 페이지
 css/style.css   스타일
 js/main.js      동작
-images/         이미지 (스크린샷)
+images/         이미지 (프로필 사진, 스크린샷)
 ```
-
-About 고양이 사진: Wikimedia Commons "Cat November 2010-1a.jpg" (Alvesgaspar, CC BY-SA 3.0)
 
 ## 기능
 - 햄버거 메뉴, 부드러운 스크롤, 다크 모드(localStorage 저장)
 - GitHub 저장소 목록 표시 (로딩 / 성공 / 에러+재시도 / 빈 상태)
 - 문의 폼 유효성 검사 (필수값, 이메일 형식, 필드 아래 에러 메시지)
+
+## 보너스
+- 언어별 프로젝트 필터 버튼 (`filter`)
+- Hero 타이핑 효과 (`setInterval`)
+- 폼 실제 전송 (Formspree)
+- 시스템 다크 모드 감지 (`prefers-color-scheme`)
 
 ## 기준값
 | 항목 | 값 |
@@ -32,6 +36,7 @@ About 고양이 사진: Wikimedia Commons "Cat November 2010-1a.jpg" (Alvesgaspa
 1. 다크 모드 버튼 클릭 → `theme` 변경 → `renderTheme()`
 2. API 호출 → `projectState.status` 변경 → `renderProjects()`
 3. 폼 입력/제출 → `validate()` 결과 → 에러 메시지 표시/숨김
+4. 필터 버튼 클릭 → `projectState.filter` 변경 → `renderProjects()`
 
 ## 스크린샷
 | 데스크톱 | 모바일 | 다크 모드 |
